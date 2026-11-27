@@ -1,7 +1,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { api } from "./api";
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from "react-router-dom";
+import { api, DEMO } from "./api";
 import { AppProvider } from "./state";
 import { Layout } from "./components/Layout";
 import { Login } from "./pages/Login";
@@ -66,10 +66,13 @@ function App() {
   );
 }
 
+// No link de demonstração não há servidor nem URLs próprias: a navegação fica em memória.
+const Router = DEMO ? MemoryRouter : BrowserRouter;
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <App />
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 );

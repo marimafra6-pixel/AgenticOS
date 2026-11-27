@@ -4,7 +4,18 @@ export class ApiError extends Error {
   }
 }
 
+export const DEMO = import.meta.env.VITE_DEMO === "1";
+
 async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+  if (DEMO) {
+    const { mockRequest } = await import("./demo/mockApi");
+    try {
+      return (await mockRequest(method, url, body)) as T;
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      throw new ApiError(err.message, err.status ?? 400);
+    }
+  }
   const init: RequestInit = { method, credentials: "same-origin", headers: {} };
   if (body instanceof FormData) {
     init.body = body;

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, ApiError, type Project, type ProjectRequest } from "../api";
+import { api, ApiError, DEMO, type Project, type ProjectRequest } from "../api";
 import { NeedBrand } from "../components/Layout";
 import { StudioOptions } from "../components/StudioOptions";
 import { useApp } from "../state";
@@ -58,7 +58,11 @@ export function Estudio() {
             </p>
           </div>
 
-          {!sistema?.claude ? (
+          {DEMO ? (
+            <div className="alert warn">
+              Na demonstração, o botão de gerar fica desligado. Para ver um carrossel pronto, abra Projetos → "Ideias sem sistema".
+            </div>
+          ) : !sistema?.claude ? (
             <div className="alert warn">
               O Claude ainda não está conectado neste servidor. Configure a chave em Configurações para gerar conteúdo.
             </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { api, type Brand } from "../api";
+import { api, DEMO, type Brand } from "../api";
 import { useApp } from "../state";
 
 const NAV = [
@@ -48,16 +48,20 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [criando, setCriando] = useState(false);
+  const [formMarca, setFormMarca] = useState(false);
+  const [nomeMarca, setNomeMarca] = useState("");
   const section = location.pathname.split("/")[1] ?? "";
 
   async function novaMarca() {
-    const nome = window.prompt("Nome da nova marca (sua ou de um cliente):");
-    if (!nome?.trim()) return;
+    const nome = nomeMarca.trim();
+    if (nome.length < 2) return;
     setCriando(true);
     try {
       const brand = await api.post<Brand>("/api/marcas", { nome });
       atualizarMarca(brand);
       selecionarMarca(brand.id);
+      setFormMarca(false);
+      setNomeMarca("");
       navigate("/marca");
     } finally {
       setCriando(false);
@@ -88,9 +92,10 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             <div className="brand-switch">
               <span className="dot" style={{ background: marca?.kit.cores.primaria ?? "var(--accent)" }} />
               <select
+                id="marca-ativa"
                 value={marca?.id ?? ""}
                 onChange={(e) => {
-                  if (e.target.value === "nova") novaMarca();
+                  if (e.target.value === "nova") setFormMarca(true);
                   else selecionarMarca(Number(e.target.value));
                 }}
               >
@@ -102,11 +107,38 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
                 <option value="nova">+ Nova marca</option>
               </select>
             </div>
-          ) : (
-            <button className="btn primary" onClick={novaMarca} disabled={criando}>
+          ) : !formMarca ? (
+            <button className="btn primary" onClick={() => setFormMarca(true)}>
               + Criar primeira marca
             </button>
-          )}
+          ) : null}
+          {formMarca ? (
+            <form
+              className="stack"
+              style={{ gap: 6 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                novaMarca();
+              }}
+            >
+              <input
+                id="nova-marca"
+                className="input"
+                autoFocus
+                placeholder="Nome da marca (sua ou de cliente)"
+                value={nomeMarca}
+                onChange={(e) => setNomeMarca(e.target.value)}
+              />
+              <div className="row" style={{ gap: 6 }}>
+                <button className="btn primary sm" disabled={criando || nomeMarca.trim().length < 2}>
+                  Criar
+                </button>
+                <button type="button" className="btn ghost sm" onClick={() => setFormMarca(false)}>
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          ) : null}
         </div>
 
         {NAV.map((group) => (
@@ -143,6 +175,12 @@ export function Layout({ onLogout }: { onLogout: () => void }) {
             ) : null}
           </div>
         </header>
+        {DEMO ? (
+          <div className="demo-bar">
+            <b>Demonstração</b> com dados de exemplo. Navegue à vontade; as ações que usam o Claude (entrevista, gerar estrutura e design) ficam desligadas
+            aqui e funcionam na instalação real.
+          </div>
+        ) : null}
         <Outlet />
       </main>
     </div>

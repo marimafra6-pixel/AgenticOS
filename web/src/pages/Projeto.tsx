@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, ApiError, STATUS_LABEL, type Project, type Structure } from "../api";
+import { api, ApiError, DEMO, STATUS_LABEL, type Project, type Structure } from "../api";
 import { useToast } from "../components/Layout";
 import { useApp } from "../state";
 
@@ -161,7 +161,12 @@ export function Projeto() {
 
       {/* ---------------- Resultado ---------------- */}
       {fase === "design" && temDesign ? (
-        <Resultado p={p} onAjuste={(instrucao) => acao(`/api/projetos/${p.id}/ajuste`, { instrucao }, "Ajuste em andamento.")} gerando={gerando} />
+        <Resultado
+          p={p}
+          onAjuste={(instrucao) => acao(`/api/projetos/${p.id}/ajuste`, { instrucao }, "Ajuste em andamento.")}
+          gerando={gerando}
+          avisar={toast.show}
+        />
       ) : null}
 
       {/* ---------------- Estrutura ---------------- */}
@@ -280,7 +285,17 @@ export function Projeto() {
   );
 }
 
-function Resultado({ p, onAjuste, gerando }: { p: Project; onAjuste: (instrucao: string) => void; gerando: boolean }) {
+function Resultado({
+  p,
+  onAjuste,
+  gerando,
+  avisar,
+}: {
+  p: Project;
+  onAjuste: (instrucao: string) => void;
+  gerando: boolean;
+  avisar: (msg: string) => void;
+}) {
   const { marca } = useApp();
   const [vista, setVista] = useState<"instagram" | "lado">("lado");
   const [atual, setAtual] = useState(0);
@@ -304,16 +319,27 @@ function Resultado({ p, onAjuste, gerando }: { p: Project; onAjuste: (instrucao:
             </button>
           </div>
         </div>
-        <div className="row">
-          <a className="btn primary" href={`/api/projetos/${p.id}/png.zip`}>
-            Baixar PNG
-          </a>
-          {p.pdf ? (
-            <a className="btn" href={p.pdf} download>
+        {DEMO ? (
+          <div className="row">
+            <button className="btn primary" onClick={() => avisar("Na instalação real, baixa um .zip com os PNGs e a legenda.")}>
+              Baixar PNG
+            </button>
+            <button className="btn" onClick={() => avisar("Na instalação real, baixa o carrossel em PDF.")}>
               PDF
+            </button>
+          </div>
+        ) : (
+          <div className="row">
+            <a className="btn primary" href={`/api/projetos/${p.id}/png.zip`}>
+              Baixar PNG
             </a>
-          ) : null}
-        </div>
+            {p.pdf ? (
+              <a className="btn" href={p.pdf} download>
+                PDF
+              </a>
+            ) : null}
+          </div>
+        )}
       </div>
 
       {vista === "lado" ? (
